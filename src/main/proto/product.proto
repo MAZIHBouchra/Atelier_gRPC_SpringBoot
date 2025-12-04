@@ -1,0 +1,64 @@
+//src/main/proto/product.proto 
+syntax = "proto3"; 
+ 
+package com.example.grpcdemo; 
+ 
+option java_package = "com.example.grpcdemo.proto"; 
+option java_multiple_files = true; 
+option java_outer_classname = "ProductProto"; 
+ 
+// Message Product 
+message Product { 
+  string id = 1; 
+  string name = 2; 
+  string description = 3; 
+  double price = 4; 
+  int32 stock = 5; 
+  string category = 6; 
+  string created_at = 7;} 
+ 
+// Messages de requête/réponse 
+message ProductRequest {string id = 1;} 
+message ProductResponse {Product product = 1;} 
+message ProductListRequest { 
+  string category = 1; 
+  int32 page = 2; 
+  int32 size = 3;} 
+message ProductListResponse { 
+  repeated Product products = 1; 
+  int32 total_pages = 2; 
+  int32 current_page = 3;} 
+message CreateProductRequest { 
+  string name = 1; 
+  string description = 2; 
+  double price = 3; 
+  int32 stock = 4; 
+  string category = 5;} 
+message UpdateProductRequest { 
+  string id = 1; 
+  string name = 2; 
+  string description = 3; 
+  double price = 4; 
+  int32 stock = 5; 
+  string category = 6;} 
+message DeleteProductResponse { 
+  bool success = 1; 
+  string message = 2;} 
+// Service definition 
+service ProductService { 
+  // RPC Unary - Opérations CRUD simples 
+  rpc GetProduct(ProductRequest) returns (ProductResponse); 
+  rpc CreateProduct(CreateProductRequest) returns (ProductResponse); 
+  rpc UpdateProduct(UpdateProductRequest) returns (ProductResponse); 
+  rpc DeleteProduct(ProductRequest) returns (DeleteProductResponse); 
+   
+  // Server Streaming - Liste des produits avec streaming 
+  rpc StreamProducts(ProductListRequest) returns (stream ProductResponse); 
+   
+  // Client Streaming - Création multiple de produits 
+  rpc BulkCreateProducts(stream CreateProductRequest) returns 
+(ProductListResponse); 
+   
+  // Bidirectional Streaming - Monitoring de stock en temps réel 
+  rpc MonitorStock(stream ProductRequest) returns (stream 
+ProductResponse);}
